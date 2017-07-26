@@ -100,3 +100,60 @@ All flow of control is handled through defining functions, and executing other f
 `{1+}` is a very basic function, which pushes `1` to the stack, and then runs `+`, which pops the top two values of the stack, and adds them [TIO](https://tio.run/##Kyooyk/P0zX6/7/aULtWISFRwZbLWCHx/38A "RProgN 2 – Try It Online"). Functions like this take input and put output on the stack when called, just like calling any other function.
 
 Flow of control is done by a group of functions that work on functions. The most prominent example is `?`, which is the Ternary/If Operator. The most basic usage of this is `<Some variable>{truthy function}{falsey function}?`. This takes the variable, and if it's truthy, it executes "truthy function", otherwise, it executes "falsey function".
+
+Functions in the form of `{}` use the most **global** scope it has access to. This means, if you define a function ``{3`x=}`` [TIO](https://tio.run/##Kyooyk/P0zX6/7/aOKHCtpYroVLBlqtSoeL/fwA "RProgN 2 – Try It Online"), call it, and then call `x`, `x` will return `3`.
+
+The other way to define functions is to use `«»`, which define their **own** scope. Not only this, but they access the global scope **as is at time of definition**. Essentially, this means it can be called infinitely many times, and never remember anything. (Unless it has access to a stack). An example of this is:
+
+```«{7p}x=x»`x=xx```
+
+[TIO](https://tio.run/##Kyooyk/P0zX6///Q6mrzgtoK24pDuxOAZMX//wA "RProgN 2 – Try It Online")
+
+This monster of an expression prints `7` twice.
+When `«{7p}x=x»` is defined, `x` is set to the default value, (Which is `"x"`). So even though the function itself is defined as `x`, and called with it, when it _is_ called, it still sees `x` as `"x"`, which means we can define the function `{7p}` as `x`, and then call it with `x`. After the first call, the global scope can't see the changes the function made to `x`, so when it calls `x` a second time, it still references the function. The function, when called again, doesn't see it's old mutated `x`,  and sees `x` as `"x"` again. Thus, it runs fresh.
+
+# Important Functions
+
+These are not _all_ the functions by a long shot. Your best bet for a complete list right now is to check the [source code](https://github.com/TehFlaminTaco/RProgN-2/blob/master/source/src/rprogn/functions/Functions.java).
+
+## The Basics
+* `=` Assign a value / function to a string.
+* `\` Swap the top two values of the stack.
+* `]` Duplicate the top of the stack.
+* `[` Pop the top of the stack.
+* `{` Define a globally-scoped function to the next `}`
+* `}` Halt execution of the current function/program.
+* `«` Define a locally-scoped function to the next `»`
+* `»` Do literally nothing.
+
+## Arithmetic
+* `+` Calculate a + b.
+* `-` Calculate a - b.
+* `*` Calculate a × b.
+* `/` Calculate a / b.
+* `÷` Calculate a // b (Integer Division)
+* `^` Calculate a to the power of b
+* `%` Calculate a mod b
+
+## Strings & Stacks
+ * `.` Concatenate a and b.
+ * `s` Create a new stack.
+ * `S` Convert to a stack.
+ * `‘` Pop the top value of a stack. Does not leave a reference to the stack.
+ * `’` Push a onto b.
+ * `R` Create a stack of numbers from a to b
+ * `c` Get the numeric representation of a character (Or characters)
+ * `o` Get the ordinal representation of a number (Or numbers)
+ * `r` Replace, accepts `<stack><function>`, or `<string><match><function>`, or `<string><match><replace>
+
+## Flow of Control
+ * `?` Ternary if, accepts `<value condition><function truthy><function falsey>` or `<value condition><function truthy>`
+ * `;` For, iterate through a list. Accepts `<stack><function>`. Also accepts strings and numbers, for convenience.
+ * `:` While. Pops a value, if it's truthy, executes the function, then repeats. Accepts `<value><function>`
+ * `C` Call a function. Works on strings.
+
+# Peculiar Choices
+These are just some possibly strange choices made by the language, all in the interest of brevity, of course.
+
+ * if `{` can't match a `}`, the program moves back to index `1`. This skips whatever the first instruction was. This will probably loop forever if not explicitly terminated, but makes for a really short [Quine](https://en.wikipedia.org/wiki/Quine_(computing)). ``{`{.}{``. ``{`{.}`` Defines a function. ` {` can't pair, so it jumps back to index `1`, skipping the function definition. ```{.`` then appends a `{` to the function, which stringiness it, yielding a string representation of now the entire program, then `{` terminates. [TIO](https://tio.run/##Kyooyk/P0zX6/786oVqvtvr/fwA "RProgN 2 – Try It Online")
+ * If `«` can't match a `»`, then the rest of the function/program will be used for the body of a new function, and the program will continue executing from where it is.
